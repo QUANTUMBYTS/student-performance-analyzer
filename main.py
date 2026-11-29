@@ -215,3 +215,14 @@ def view_summary(subjects, students):
     print("\nSubject-wise class averages:")
     for s in subject_stats(subjects, students):
         print(f"  {s['subject']:<16}: {s['average']:.2f} %")
+
+        
+# -------------------------------------------------------------- main loop
+def show_menu():
+    print(f"\n{CYAN}{BOLD}{'=' * 15}  STUDENT PERFORMANCE ANALYZER  {'=' * 15}{RESET}")
+    print("1. View Student Performance")
+    print("2. View Subject-wise Analysis")
+    print("3. View Class Ranking")
+    print("4. View Class Summary")
+    print("5. Exit")
+    print("=" * 66)
