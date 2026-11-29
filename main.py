@@ -55,6 +55,10 @@ def print_table(headers, rows, widths):
 def title(text):
     print(f"\n{GREEN}{BOLD}--- {text} ---{RESET}\n")
 
+def pause():
+    input("\nPress Enter to return to menu...")
+
+
 # ----------------------------------------------------------- loading data
 def load_students(path):
     """Read the CSV file.
@@ -216,7 +220,7 @@ def view_summary(subjects, students):
     for s in subject_stats(subjects, students):
         print(f"  {s['subject']:<16}: {s['average']:.2f} %")
 
-        
+
 # -------------------------------------------------------------- main loop
 def show_menu():
     print(f"\n{CYAN}{BOLD}{'=' * 15}  STUDENT PERFORMANCE ANALYZER  {'=' * 15}{RESET}")
@@ -226,3 +230,43 @@ def show_menu():
     print("4. View Class Summary")
     print("5. Exit")
     print("=" * 66)
+
+
+def main():
+    path = sys.argv[1] if len(sys.argv) > 1 else CSV_FILE
+    try:
+        subjects, students = load_students(path)
+    except FileNotFoundError:
+        print(f"{RED}Error: data file not found: {path}{RESET}")
+        return
+    except (ValueError, csv.Error) as error:
+        print(f"{RED}Error: could not read the data file. {error}{RESET}")
+        return
+
+    while True:
+        show_menu()
+        choice = input(f"{YELLOW}Enter your choice (1-5): {RESET}").strip()
+
+        if choice == "1":
+            view_student(students)
+        elif choice == "2":
+            view_subjects(subjects, students)
+        elif choice == "3":
+            view_ranking(students)
+        elif choice == "4":
+            view_summary(subjects, students)
+        elif choice == "5":
+            print("Goodbye!")
+            break
+        else:
+            print(f"{RED}Invalid choice '{choice}'. Please enter a number from 1 to 5.{RESET}")
+            continue
+        pause()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nExiting.")
+        
