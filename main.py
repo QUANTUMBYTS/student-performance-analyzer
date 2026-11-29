@@ -167,3 +167,29 @@ def view_subjects(subjects, students):
     worst = min(stats, key=lambda s: s["average"])
     print(f"\n{GREEN}Best Performing Subject   :{RESET} {best['subject']} ({best['average']:.2f} %)")
     print(f"{GREEN}Lowest Performing Subject :{RESET} {worst['subject']} ({worst['average']:.2f} %)")
+
+
+def ranked(students):
+    """Students sorted by average, highest first."""
+    return sorted(students, key=average_of, reverse=True)
+
+
+def view_ranking(students):
+    title("CLASS RANKING")
+    ordered = ranked(students)
+
+    rows = []
+    rank = 0
+    previous = None
+    for position, student in enumerate(ordered, start=1):
+        average = round(average_of(student), 2)
+        if average != previous:       # equal averages share the same rank
+            rank = position
+            previous = average
+        rows.append((rank, student["id"], student["name"], f"{average:.2f}", get_grade(average)))
+    print_table(["Rank", "Student ID", "Student Name", "Average (%)", "Grade"],
+                rows, [6, 12, 20, 14, 7])
+
+    top, bottom = ordered[0], ordered[-1]
+    print(f"\n{GREEN}Highest Performer :{RESET} {top['name']} ({average_of(top):.2f} %)")
+    print(f"{GREEN}Lowest Performer  :{RESET} {bottom['name']} ({average_of(bottom):.2f} %)")
