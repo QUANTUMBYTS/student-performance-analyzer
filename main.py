@@ -193,3 +193,25 @@ def view_ranking(students):
     top, bottom = ordered[0], ordered[-1]
     print(f"\n{GREEN}Highest Performer :{RESET} {top['name']} ({average_of(top):.2f} %)")
     print(f"{GREEN}Lowest Performer  :{RESET} {bottom['name']} ({average_of(bottom):.2f} %)")
+
+
+def view_summary(subjects, students):
+    title("CLASS SUMMARY")
+    averages = [average_of(s) for s in students]
+    class_average = safe_average(sum(averages), len(averages))
+    passed = sum(1 for a in averages if a >= PASS_PERCENT)
+
+    print(f"Total Students : {len(students)}")
+    print(f"Class Average  : {class_average:.2f} % (Grade {get_grade(class_average)})")
+    print(f"Passed         : {passed}")
+    print(f"Failed         : {len(students) - passed}\n")
+
+    # How many students got each grade
+    counts = {g: 0 for g in "ABCDF"}
+    for a in averages:
+        counts[get_grade(a)] += 1
+    print_table(["Grade", "Students"], [(g, n) for g, n in counts.items()], [8, 10])
+
+    print("\nSubject-wise class averages:")
+    for s in subject_stats(subjects, students):
+        print(f"  {s['subject']:<16}: {s['average']:.2f} %")
