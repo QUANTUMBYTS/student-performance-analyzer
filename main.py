@@ -134,3 +134,36 @@ def view_student(students):
     print(f"Grade       : {get_grade(average)}\n")
     print(f"{GREEN}Strongest Subject :{RESET} {best} ({fmt(student['marks'][best])})")
     print(f"{GREEN}Weakest Subject   :{RESET} {worst} ({fmt(student['marks'][worst])})")
+
+def subject_stats(subjects, students):
+    """Return one row of statistics per subject."""
+    stats = []
+    for subject in subjects:
+        marks = [s["marks"][subject] for s in students]
+        stats.append({
+            "subject": subject,
+            "count": len(marks),
+            "average": safe_average(sum(marks), len(marks)),
+            "highest": max(marks),
+            "lowest": min(marks),
+        })
+    return stats
+
+
+def view_subjects(subjects, students):
+    stats = subject_stats(subjects, students)
+    title("SUBJECT-WISE ANALYSIS")
+
+    rows = [(s["subject"], s["count"], f"{s['average']:.2f}", fmt(s["highest"]), fmt(s["lowest"]))
+            for s in stats]
+    print_table(["Subject", "Total Students", "Average Marks (%)", "Highest", "Lowest"],
+                rows, [16, 14, 18, 8, 8])
+
+    weak = [s["subject"] for s in stats if s["average"] < WEAK_SUBJECT_LIMIT]
+    print(f"\n{GREEN}Subjects requiring improvement (Average < {WEAK_SUBJECT_LIMIT}%):{RESET}")
+    print(", ".join(weak) if weak else "None")
+
+    best = max(stats, key=lambda s: s["average"])
+    worst = min(stats, key=lambda s: s["average"])
+    print(f"\n{GREEN}Best Performing Subject   :{RESET} {best['subject']} ({best['average']:.2f} %)")
+    print(f"{GREEN}Lowest Performing Subject :{RESET} {worst['subject']} ({worst['average']:.2f} %)")
